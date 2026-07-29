@@ -2,6 +2,7 @@
 
 function printReceipt(transaction) {
     const receiptEl = document.getElementById('receiptPrint');
+    const settings = getSettings();
 
     const itemsHtml = transaction.items.map(item => `
         <div class="receipt-item">
@@ -14,10 +15,16 @@ function printReceipt(transaction) {
     const dateStr = time.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
     const timeStr = time.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
+    let headerHtml = `<strong>${settings.storeName}</strong>`;
+    if (settings.storeTagline) headerHtml += `<br><span>${settings.storeTagline}</span>`;
+    if (settings.storeAddress) headerHtml += `<br><small>${settings.storeAddress}</small>`;
+    if (settings.storePhone) headerHtml += `<br><small>${settings.storePhone}</small>`;
+
+    const footerText = settings.receiptFooter.replace(/\n/g, '<br>');
+
     receiptEl.innerHTML = `
         <div class="receipt-header">
-            <strong>KASIR POS</strong><br>
-            <span>Makanan & Minuman</span><br>
+            ${headerHtml}<br>
             <span>================================</span><br>
             <span>${dateStr} ${timeStr}</span>
         </div>
@@ -40,8 +47,7 @@ function printReceipt(transaction) {
         </div>
         <div class="receipt-footer">
             <br>
-            <span>Terima kasih!</span><br>
-            <span>Selamat menikmati</span>
+            <span>${footerText}</span>
         </div>
     `;
 

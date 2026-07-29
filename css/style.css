@@ -980,3 +980,164 @@ body {
         opacity: 1;
     }
 }
+
+
+/* ===== IMAGE UPLOAD ===== */
+.image-upload-area {
+    border: 2px dashed var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.image-upload-area:hover {
+    border-color: var(--primary);
+}
+
+.image-upload-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-light);
+    font-size: 0.9rem;
+}
+
+.image-upload-placeholder span:first-child {
+    font-size: 2rem;
+}
+
+.image-preview {
+    max-width: 150px;
+    max-height: 150px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.btn-remove-image {
+    margin-top: 8px;
+    background: none;
+    border: none;
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.menu-list-thumb {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+/* ===== MENU CARD IMAGE (Kasir page) ===== */
+.menu-card-img {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+/* ===== SETTINGS PAGE ===== */
+.settings-container {
+    max-width: 800px;
+}
+
+.settings-container h3 {
+    font-size: 1.3rem;
+    margin-bottom: 8px;
+}
+
+.settings-desc {
+    color: var(--text-light);
+    margin-bottom: 24px;
+    line-height: 1.5;
+}
+
+.settings-form {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+}
+
+.settings-form .form-group {
+    padding: 8px 0;
+}
+
+.settings-form textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-size: 1rem;
+    font-family: inherit;
+    resize: vertical;
+    transition: border-color 0.2s;
+}
+
+.settings-form textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.settings-preview {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+}
+
+.settings-preview h4 {
+    margin-bottom: 16px;
+}
+
+.preview-receipt {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    background: #fafafa;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    max-width: 300px;
+}
+
+.preview-header {
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.preview-separator {
+    text-align: center;
+    color: var(--text-light);
+}
+
+.preview-body {
+    margin: 8px 0;
+}
+
+.preview-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 0;
+}
+
+.preview-line.bold {
+    font-weight: bold;
+}
+
+.preview-footer {
+    text-align: center;
+    margin-top: 12px;
+    color: var(--text-light);
+    font-size: 11px;
+}

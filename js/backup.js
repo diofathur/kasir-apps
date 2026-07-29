@@ -4,12 +4,14 @@ async function exportData() {
     try {
         const menu = await db.getAllMenu();
         const transactions = await db.getAllTransactions();
+        const settings = getSettings();
 
         const data = {
-            version: '1.0',
+            version: '2.0',
             exportDate: new Date().toISOString(),
             menu: menu,
-            transactions: transactions
+            transactions: transactions,
+            settings: settings
         };
 
         const json = JSON.stringify(data, null, 2);
@@ -51,7 +53,7 @@ async function importData() {
             const data = JSON.parse(text);
 
             // Validate format
-            if (!data.version || !data.menu || !data.transactions) {
+            if (!data.menu || !data.transactions) {
                 throw new Error('Format file tidak valid. Pastikan file dari export Kasir POS.');
             }
 
@@ -75,6 +77,11 @@ async function importData() {
             await clearAllData();
             await importMenuData(data.menu);
             await importTransactionData(data.transactions);
+
+            // Restore settings if present
+            if (data.settings) {
+                saveSettings(data.settings);
+            }
 
             showToast(`✅ Import berhasil! ${menuCount} menu, ${txCount} transaksi`);
 

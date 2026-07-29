@@ -1,5 +1,7 @@
 // ===== Menu Management Page Logic =====
 
+let currentImageData = null; // holds base64 image data
+
 async function loadMenuPage() {
     await renderMenuList();
     setupMenuActions();
@@ -16,7 +18,10 @@ async function renderMenuList() {
 
     list.innerHTML = items.map(item => `
         <div class="menu-list-item">
-            <span style="font-size:1.5rem">${item.category === 'makanan' ? '🍽️' : '🥤'}</span>
+            ${item.image 
+                ? `<img src="${item.image}" class="menu-list-thumb" alt="${item.name}">`
+                : `<span style="font-size:1.5rem">${item.category === 'makanan' ? '🍽️' : '🥤'}</span>`
+            }
             <span class="item-name">${item.name}</span>
             <span class="item-cat">${item.category}</span>
             <span class="item-price">${formatCurrency(item.price)}</span>
@@ -33,6 +38,84 @@ function setupMenuActions() {
     document.getElementById('modalClose').addEventListener('click', closeMenuModal);
     document.getElementById('btnCancelMenu').addEventListener('click', closeMenuModal);
     document.getElementById('menuForm').addEventListener('submit', saveMenu);
+
+    // Image upload handlers
+    const uploadArea = document.getElementById('imageUploadArea');
+    const fileInput = document.getElementById('menuImage');
+    const btnRemove = document.getElementById('btnRemoveImage');
+
+    uploadArea.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', handleImageSelect);
+    btnRemove.addEventListener('click', removeImage);
+}
+
+function handleImageSelect(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Validate file size (max 500KB)
+    if (file.size > 512000) {
+        showToast('❌ Ukuran foto max 500KB. Silakan kompres dulu.');
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+        // Resize image to max 200x200 for storage efficiency
+        resizeImage(event.target.result, 200, 200, (resizedData) => {
+            currentImageData = resizedData;
+            showImagePreview(resizedData);
+        });
+    };
+    reader.readAsDataURL(file);
+}
+
+function resizeImage(dataUrl, maxWidth, maxHeight, callback) {
+    const img = new Image();
+    img.onload = () => {
+        let { width, height } = img;
+
+        if (width > maxWidth || height > maxHeight) {
+            const ratio = Math.min(maxWidth / width, maxHeight / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+
+        callback(canvas.toDataURL('image/jpeg', 0.7));
+    };
+    img.src = dataUrl;
+}
+
+function showImagePreview(dataUrl) {
+    const preview = document.getElementById('menuImagePreview');
+    const placeholder = document.getElementById('imagePlaceholder');
+    const btnRemove = document.getElementById('btnRemoveImage');
+
+    preview.src = dataUrl;
+    preview.style.display = 'block';
+    placeholder.style.display = 'none';
+    btnRemove.style.display = 'block';
+}
+
+function removeImage(e) {
+    e.stopPropagation();
+    currentImageData = null;
+    const preview = document.getElementById('menuImagePreview');
+    const placeholder = document.getElementById('imagePlaceholder');
+    const btnRemove = document.getElementById('btnRemoveImage');
+    const fileInput = document.getElementById('menuImage');
+
+    preview.style.display = 'none';
+    preview.src = '';
+    placeholder.style.display = 'flex';
+    btnRemove.style.display = 'none';
+    fileInput.value = '';
 }
 
 function openMenuModal(item = null) {
@@ -45,10 +128,20 @@ function openMenuModal(item = null) {
         document.getElementById('menuName').value = item.name;
         document.getElementById('menuCategory').value = item.category;
         document.getElementById('menuPrice').value = item.price;
+
+        // Show existing image if any
+        if (item.image) {
+            currentImageData = item.image;
+            showImagePreview(item.image);
+        } else {
+            removeImage(new Event('click'));
+        }
     } else {
         title.textContent = 'Tambah Menu';
         document.getElementById('menuId').value = '';
         document.getElementById('menuForm').reset();
+        currentImageData = null;
+        removeImage(new Event('click'));
     }
 
     modal.classList.add('active');
@@ -57,6 +150,7 @@ function openMenuModal(item = null) {
 
 function closeMenuModal() {
     document.getElementById('menuModal').classList.remove('active');
+    currentImageData = null;
 }
 
 async function saveMenu(e) {
@@ -66,7 +160,8 @@ async function saveMenu(e) {
     const item = {
         name: document.getElementById('menuName').value.trim(),
         category: document.getElementById('menuCategory').value,
-        price: parseInt(document.getElementById('menuPrice').value)
+        price: parseInt(document.getElementById('menuPrice').value),
+        image: currentImageData || null
     };
 
     if (id) {

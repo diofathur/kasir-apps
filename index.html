@@ -39,6 +39,10 @@
                 <span class="nav-icon">💾</span>
                 <span class="nav-text">Backup</span>
             </li>
+            <li class="nav-item" data-page="settings">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-text">Pengaturan</span>
+            </li>
         </ul>
     </nav>
 
@@ -127,6 +131,18 @@
                             <div class="form-group">
                                 <label for="menuPrice">Harga (Rp)</label>
                                 <input type="number" id="menuPrice" required min="0" placeholder="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="menuImage">Foto Menu (opsional)</label>
+                                <div class="image-upload-area" id="imageUploadArea">
+                                    <img id="menuImagePreview" class="image-preview" style="display:none">
+                                    <div class="image-upload-placeholder" id="imagePlaceholder">
+                                        <span>📷</span>
+                                        <span>Klik untuk upload foto</span>
+                                    </div>
+                                    <input type="file" id="menuImage" accept="image/*" style="display:none">
+                                </div>
+                                <button type="button" class="btn-remove-image" id="btnRemoveImage" style="display:none">Hapus Foto</button>
                             </div>
                             <div class="form-actions">
                                 <button type="button" class="btn-cancel" id="btnCancelMenu">Batal</button>
@@ -223,6 +239,47 @@
                     </div>
                 </div>
             </section>
+
+            <!-- SETTINGS PAGE -->
+            <section class="page" id="page-settings">
+                <div class="settings-container">
+                    <h3>⚙️ Pengaturan Struk</h3>
+                    <p class="settings-desc">Atur informasi yang muncul di struk/receipt saat cetak.</p>
+
+                    <form id="settingsForm" class="settings-form">
+                        <div class="form-group">
+                            <label for="storeName">Nama Toko</label>
+                            <input type="text" id="storeName" placeholder="Contoh: Warung Makan Bahagia">
+                        </div>
+                        <div class="form-group">
+                            <label for="storeTagline">Tagline / Deskripsi</label>
+                            <input type="text" id="storeTagline" placeholder="Contoh: Makanan & Minuman">
+                        </div>
+                        <div class="form-group">
+                            <label for="storeAddress">Alamat (opsional)</label>
+                            <input type="text" id="storeAddress" placeholder="Contoh: Jl. Merdeka No. 10">
+                        </div>
+                        <div class="form-group">
+                            <label for="storePhone">No. Telp (opsional)</label>
+                            <input type="text" id="storePhone" placeholder="Contoh: 0812-3456-7890">
+                        </div>
+                        <div class="form-group">
+                            <label for="receiptFooter">Ucapan di Bawah Struk</label>
+                            <textarea id="receiptFooter" rows="2" placeholder="Contoh: Terima kasih! Selamat menikmati"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-save" style="flex:none;padding:12px 32px;">💾 Simpan Pengaturan</button>
+                        </div>
+                    </form>
+
+                    <div class="settings-preview">
+                        <h4>Preview Struk</h4>
+                        <div class="receipt-preview" id="receiptPreview">
+                            <!-- Preview loaded dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
         </div>
     </main>
 
@@ -265,6 +322,7 @@
     <script src="js/riwayat.js"></script>
     <script src="js/print.js"></script>
     <script src="js/backup.js"></script>
+    <script src="js/settings.js"></script>
     <script>
         // Register Service Worker
         if ('serviceWorker' in navigator) {

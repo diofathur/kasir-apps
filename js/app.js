@@ -62,7 +62,8 @@ function switchPage(pageName) {
         menu: 'Kelola Menu',
         laporan: 'Laporan',
         riwayat: 'Riwayat Transaksi',
-        backup: 'Backup & Restore'
+        backup: 'Backup & Restore',
+        settings: 'Pengaturan'
     };
     document.getElementById('pageTitle').textContent = titles[pageName] || pageName;
 
@@ -82,6 +83,9 @@ function switchPage(pageName) {
             break;
         case 'backup':
             loadBackupPage();
+            break;
+        case 'settings':
+            loadSettingsPage();
             break;
     }
 }

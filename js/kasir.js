@@ -35,7 +35,10 @@ async function renderMenuGrid(category) {
 
     grid.innerHTML = items.map(item => `
         <div class="menu-card" data-id="${item.id}" onclick="addToOrder(${item.id})">
-            <span class="menu-card-icon">${item.category === 'makanan' ? '🍽️' : '🥤'}</span>
+            ${item.image 
+                ? `<img src="${item.image}" class="menu-card-img" alt="${item.name}">`
+                : `<span class="menu-card-icon">${item.category === 'makanan' ? '🍽️' : '🥤'}</span>`
+            }
             <span class="menu-card-name">${item.name}</span>
             <span class="menu-card-price">${formatCurrency(item.price)}</span>
         </div>
