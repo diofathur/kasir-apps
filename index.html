@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Kasir POS</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>🍽️ Kasir POS</h2>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item active" data-page="kasir">
+                <span class="nav-icon">🛒</span>
+                <span class="nav-text">Kasir</span>
+            </li>
+            <li class="nav-item" data-page="menu">
+                <span class="nav-icon">📋</span>
+                <span class="nav-text">Menu</span>
+            </li>
+            <li class="nav-item" data-page="laporan">
+                <span class="nav-icon">📊</span>
+                <span class="nav-text">Laporan</span>
+            </li>
+            <li class="nav-item" data-page="riwayat">
+                <span class="nav-icon">📜</span>
+                <span class="nav-text">Riwayat</span>
+            </li>
+            <li class="nav-item" data-page="backup">
+                <span class="nav-icon">💾</span>
+                <span class="nav-text">Backup</span>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle">☰</button>
+            <h1 class="page-title" id="pageTitle">Kasir</h1>
+            <div class="topbar-right">
+                <span class="date-display" id="dateDisplay"></span>
+            </div>
+        </header>
+
+        <!-- Pages -->
+        <div class="page-container">
+            <!-- KASIR PAGE -->
+            <section class="page active" id="page-kasir">
+                <div class="kasir-layout">
+                    <!-- Menu Items Grid -->
+                    <div class="kasir-menu">
+                        <div class="category-tabs" id="categoryTabs">
+                            <button class="cat-tab active" data-cat="all">Semua</button>
+                            <button class="cat-tab" data-cat="makanan">Makanan</button>
+                            <button class="cat-tab" data-cat="minuman">Minuman</button>
+                        </div>
+                        <div class="menu-grid" id="menuGrid">
+                            <!-- Items loaded dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Order Panel -->
+                    <div class="kasir-order">
+                        <div class="order-header">
+                            <h3>Pesanan</h3>
+                            <button class="btn-clear" id="btnClearOrder">Hapus Semua</button>
+                        </div>
+                        <div class="order-items" id="orderItems">
+                            <p class="empty-order">Belum ada pesanan</p>
+                        </div>
+                        <div class="order-summary">
+                            <div class="order-total">
+                                <span>Total</span>
+                                <span id="orderTotal">Rp 0</span>
+                            </div>
+                            <div class="order-actions">
+                                <button class="btn-pay" id="btnPay" disabled>Bayar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MENU MANAGEMENT PAGE -->
+            <section class="page" id="page-menu">
+                <div class="menu-management">
+                    <div class="menu-toolbar">
+                        <h3>Daftar Menu</h3>
+                        <button class="btn-add" id="btnAddMenu">+ Tambah Menu</button>
+                    </div>
+                    <div class="menu-list" id="menuList">
+                        <!-- Items loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Add/Edit Modal -->
+                <div class="modal" id="menuModal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 id="modalTitle">Tambah Menu</h3>
+                            <button class="modal-close" id="modalClose">&times;</button>
+                        </div>
+                        <form id="menuForm">
+                            <input type="hidden" id="menuId">
+                            <div class="form-group">
+                                <label for="menuName">Nama</label>
+                                <input type="text" id="menuName" required placeholder="Nama menu...">
+                            </div>
+                            <div class="form-group">
+                                <label for="menuCategory">Kategori</label>
+                                <select id="menuCategory" required>
+                                    <option value="makanan">Makanan</option>
+                                    <option value="minuman">Minuman</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="menuPrice">Harga (Rp)</label>
+                                <input type="number" id="menuPrice" required min="0" placeholder="0">
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn-cancel" id="btnCancelMenu">Batal</button>
+                                <button type="submit" class="btn-save">Simpan</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LAPORAN PAGE -->
+            <section class="page" id="page-laporan">
+                <div class="laporan-container">
+                    <div class="laporan-tabs">
+                        <button class="lap-tab active" data-period="harian">Harian</button>
+                        <button class="lap-tab" data-period="mingguan">Mingguan</button>
+                        <button class="lap-tab" data-period="bulanan">Bulanan</button>
+                    </div>
+                    <div class="laporan-summary" id="laporanSummary">
+                        <div class="summary-card">
+                            <span class="summary-label">Total Pendapatan</span>
+                            <span class="summary-value" id="totalIncome">Rp 0</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Total Transaksi</span>
+                            <span class="summary-value" id="totalTransactions">0</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Rata-rata / Transaksi</span>
+                            <span class="summary-value" id="avgTransaction">Rp 0</span>
+                        </div>
+                    </div>
+                    <div class="laporan-detail">
+                        <h4>Item Terlaris</h4>
+                        <div class="top-items" id="topItems">
+                            <!-- Loaded dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIWAYAT PAGE -->
+            <section class="page" id="page-riwayat">
+                <div class="riwayat-container">
+                    <div class="riwayat-filter">
+                        <input type="date" id="filterDate">
+                    </div>
+                    <div class="riwayat-list" id="riwayatList">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- BACKUP PAGE -->
+            <section class="page" id="page-backup">
+                <div class="backup-container">
+                    <h3>Backup & Restore Data</h3>
+                    <p class="backup-desc">Export semua data (menu & transaksi) ke file JSON. Bisa di-restore kapan saja kalau data hilang atau pindah device.</p>
+
+                    <div class="backup-cards">
+                        <!-- Export Card -->
+                        <div class="backup-card">
+                            <div class="backup-card-icon">📤</div>
+                            <h4>Export Data</h4>
+                            <p>Download semua data ke file JSON. Simpan di Google Drive, USB, atau cloud storage lainnya.</p>
+                            <button class="btn-export" onclick="exportData()">
+                                📥 Download Backup
+                            </button>
+                        </div>
+
+                        <!-- Import Card -->
+                        <div class="backup-card">
+                            <div class="backup-card-icon">📥</div>
+                            <h4>Import / Restore Data</h4>
+                            <p>Restore data dari file backup JSON. <strong>⚠️ Data yang ada sekarang akan ditimpa!</strong></p>
+                            <button class="btn-import" onclick="importData()">
+                                📂 Pilih File Backup
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="backup-info">
+                        <h4>ℹ️ Tips Backup</h4>
+                        <ul>
+                            <li>Export data secara rutin (minimal 1x seminggu)</li>
+                            <li>Simpan file backup di tempat yang aman (Google Drive, USB)</li>
+                            <li>Jangan hapus browser data / clear cache kalau belum backup</li>
+                            <li>File backup bisa dipakai untuk pindah ke device baru</li>
+                        </ul>
+                    </div>
+
+                    <div class="backup-stats" id="backupStats">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Payment Modal -->
+    <div class="modal" id="paymentModal">
+        <div class="modal-content payment-modal">
+            <div class="modal-header">
+                <h3>Pembayaran</h3>
+                <button class="modal-close" id="paymentClose">&times;</button>
+            </div>
+            <div class="payment-body">
+                <div class="payment-total">
+                    <span>Total:</span>
+                    <span id="paymentTotal">Rp 0</span>
+                </div>
+                <div class="form-group">
+                    <label for="paymentAmount">Uang Diterima (Rp)</label>
+                    <input type="number" id="paymentAmount" min="0" placeholder="0" autofocus>
+                </div>
+                <div class="payment-change">
+                    <span>Kembalian:</span>
+                    <span id="paymentChange">Rp 0</span>
+                </div>
+                <div class="payment-actions">
+                    <button class="btn-cancel" id="btnCancelPayment">Batal</button>
+                    <button class="btn-confirm" id="btnConfirmPayment" disabled>Konfirmasi & Cetak</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt (hidden, for printing) -->
+    <div class="receipt-print" id="receiptPrint"></div>
+
+    <script src="js/db.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/kasir.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/laporan.js"></script>
+    <script src="js/riwayat.js"></script>
+    <script src="js/print.js"></script>
+    <script src="js/backup.js"></script>
+    <script>
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js');
+        }
+    </script>
+</body>
+</html>
