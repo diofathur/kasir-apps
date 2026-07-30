@@ -8,38 +8,50 @@ const DEFAULT_SETTINGS = {
     receiptFooter: 'Terima kasih!\nSelamat menikmati'
 };
 
+let settingsSetup = false;
+
 function getSettings() {
-    const stored = localStorage.getItem('kasir_settings');
-    if (stored) {
-        return { ...DEFAULT_SETTINGS, ...JSON.parse(stored) };
+    try {
+        const stored = localStorage.getItem('kasir_settings');
+        if (stored) {
+            return { ...DEFAULT_SETTINGS, ...JSON.parse(stored) };
+        }
+    } catch (e) {
+        console.error('Error loading settings:', e);
     }
     return { ...DEFAULT_SETTINGS };
 }
 
 function saveSettings(settings) {
-    localStorage.setItem('kasir_settings', JSON.stringify(settings));
+    try {
+        localStorage.setItem('kasir_settings', JSON.stringify(settings));
+        return true;
+    } catch (e) {
+        console.error('Error saving settings:', e);
+        alert('Gagal menyimpan pengaturan. Pastikan browser mengizinkan penyimpanan data lokal.');
+        return false;
+    }
 }
 
 function loadSettingsPage() {
     const settings = getSettings();
 
-    document.getElementById('storeName').value = settings.storeName;
-    document.getElementById('storeTagline').value = settings.storeTagline;
-    document.getElementById('storeAddress').value = settings.storeAddress;
-    document.getElementById('storePhone').value = settings.storePhone;
-    document.getElementById('receiptFooter').value = settings.receiptFooter;
+    document.getElementById('storeName').value = settings.storeName || '';
+    document.getElementById('storeTagline').value = settings.storeTagline || '';
+    document.getElementById('storeAddress').value = settings.storeAddress || '';
+    document.getElementById('storePhone').value = settings.storePhone || '';
+    document.getElementById('receiptFooter').value = settings.receiptFooter || '';
 
     updateReceiptPreview();
-    setupSettingsEvents();
+
+    if (!settingsSetup) {
+        setupSettingsEvents();
+        settingsSetup = true;
+    }
 }
 
 function setupSettingsEvents() {
-    const form = document.getElementById('settingsForm');
-    // Remove old listener by cloning
-    const newForm = form.cloneNode(true);
-    form.parentNode.replaceChild(newForm, form);
-
-    newForm.addEventListener('submit', (e) => {
+    document.getElementById('settingsForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const settings = {
             storeName: document.getElementById('storeName').value.trim() || DEFAULT_SETTINGS.storeName,

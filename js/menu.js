@@ -1,10 +1,14 @@
 // ===== Menu Management Page Logic =====
 
 let currentImageData = null; // holds base64 image data
+let menuActionsSetup = false; // prevent duplicate event listeners
 
 async function loadMenuPage() {
     await renderMenuList();
-    setupMenuActions();
+    if (!menuActionsSetup) {
+        setupMenuActions();
+        menuActionsSetup = true;
+    }
 }
 
 async function renderMenuList() {
@@ -44,18 +48,27 @@ function setupMenuActions() {
     const fileInput = document.getElementById('menuImage');
     const btnRemove = document.getElementById('btnRemoveImage');
 
-    uploadArea.addEventListener('click', () => fileInput.click());
+    uploadArea.addEventListener('click', (e) => {
+        // Don't trigger file input if clicking remove button
+        if (e.target.id === 'btnRemoveImage') return;
+        fileInput.click();
+    });
     fileInput.addEventListener('change', handleImageSelect);
-    btnRemove.addEventListener('click', removeImage);
+    btnRemove.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        clearImagePreview();
+    });
 }
 
 function handleImageSelect(e) {
     const file = e.target.files[0];
     if (!file) return;
 
-    // Validate file size (max 500KB)
-    if (file.size > 512000) {
-        showToast('❌ Ukuran foto max 500KB. Silakan kompres dulu.');
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+        showToast('❌ Ukuran foto max 5MB. Silakan pilih file yang lebih kecil.');
+        e.target.value = '';
         return;
     }
 
@@ -103,8 +116,7 @@ function showImagePreview(dataUrl) {
     btnRemove.style.display = 'block';
 }
 
-function removeImage(e) {
-    e.stopPropagation();
+function clearImagePreview() {
     currentImageData = null;
     const preview = document.getElementById('menuImagePreview');
     const placeholder = document.getElementById('imagePlaceholder');
@@ -134,14 +146,15 @@ function openMenuModal(item = null) {
             currentImageData = item.image;
             showImagePreview(item.image);
         } else {
-            removeImage(new Event('click'));
+            clearImagePreview();
         }
     } else {
         title.textContent = 'Tambah Menu';
         document.getElementById('menuId').value = '';
-        document.getElementById('menuForm').reset();
-        currentImageData = null;
-        removeImage(new Event('click'));
+        document.getElementById('menuName').value = '';
+        document.getElementById('menuCategory').value = 'makanan';
+        document.getElementById('menuPrice').value = '';
+        clearImagePreview();
     }
 
     modal.classList.add('active');
@@ -173,6 +186,7 @@ async function saveMenu(e) {
 
     closeMenuModal();
     await renderMenuList();
+    showToast('✅ Menu berhasil disimpan!');
 }
 
 async function editMenu(id) {
